@@ -1,0 +1,13 @@
+Model_Name,input_length,output_length,TTFT,Latency,Tokens-per-Second,Prompt_Group,Latency_IQR_Outlier
+Phi-3-medium-128k-instruct,100,100,0.045144272,2.274019895,44.41473895,Short prompt (≤500 tokens),False
+Phi-3-medium-128k-instruct,200,100,0.048484105,2.274613956,44.40313915,Short prompt (≤500 tokens),False
+Phi-3-medium-128k-instruct,20,100,0.056318467,2.287718604,44.1487864,Short prompt (≤500 tokens),False
+Phi-3-medium-128k-instruct,500,100,0.102443818,2.373210273,42.55838648,Short prompt (≤500 tokens),False
+Phi-3-medium-128k-instruct,1000,100,0.176997787,2.465559387,40.96433472,Long prompt (>500 tokens),False
+Phi-3-medium-128k-instruct,5000,100,0.825906368,3.180304452,31.75796579,Long prompt (>500 tokens),False
+Phi-3-medium-128k-instruct,20,200,0.044137653,4.472047069,44.94585967,Short prompt (≤500 tokens),False
+Phi-3-medium-128k-instruct,200,200,0.04723064,4.534832969,44.32357297,Short prompt (≤500 tokens),False
+Phi-3-medium-128k-instruct,100,200,0.04479936801,4.536616074,44.3061517,Short prompt (≤500 tokens),False
+Phi-3-medium-128k-instruct,500,200,0.10199441,4.664281974,43.09344956,Short prompt (≤500 tokens),False
+Phi-3-medium-128k-instruct,1000,200,0.172609219,4.795880048,41.91097317,Long prompt (>500 tokens),False
+Phi-3-medium-128k-instruct,5000,200,0.816656183,5.580324818,36.01940865,Long prompt (>500 tokens),False

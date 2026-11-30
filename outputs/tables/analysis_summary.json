@@ -1,0 +1,127 @@
+{
+  "observations": 237,
+  "statistics": [
+    {
+      "column": "Latency",
+      "label": "Total inference latency",
+      "unit": "seconds (as represented in source)",
+      "count": 237,
+      "mean": 5.202119063215189,
+      "median": 4.153522209,
+      "sample_standard_deviation": 4.3661163460023005,
+      "sample_variance": 19.06297194682848,
+      "skewness": 2.254719584940605,
+      "minimum": 1.000669086,
+      "maximum": 24.70589199,
+      "range": 23.705222904000003,
+      "interquartile_range": 4.394570773
+    },
+    {
+      "column": "TTFT",
+      "label": "Time to first token (TTFT)",
+      "unit": "seconds (as represented in source)",
+      "count": 186,
+      "mean": 0.30008966531731185,
+      "median": 0.0636729435,
+      "sample_standard_deviation": 0.9629840477922347,
+      "sample_variance": 0.927338276302317,
+      "skewness": 6.572632182227691,
+      "minimum": 0.020699352,
+      "maximum": 7.383157869,
+      "range": 7.362458516999999,
+      "interquartile_range": 0.1363137345
+    },
+    {
+      "column": "Tokens-per-Second",
+      "label": "Generation throughput",
+      "unit": "tokens/second (as represented in source)",
+      "count": 237,
+      "mean": 58.64204212531646,
+      "median": 58.50237288,
+      "sample_standard_deviation": 22.650650045341933,
+      "sample_variance": 513.0519474765485,
+      "skewness": -0.1410364936335049,
+      "minimum": 12.70121308,
+      "maximum": 110.4046949,
+      "range": 97.70348182,
+      "interquartile_range": 33.93044463
+    },
+    {
+      "column": "input_length",
+      "label": "Prompt length",
+      "unit": "tokens",
+      "count": 237,
+      "mean": 892.1518987341772,
+      "median": 200.0,
+      "sample_standard_deviation": 1514.03071097589,
+      "sample_variance": 2292288.9937781594,
+      "skewness": 2.2242554984874174,
+      "minimum": 20.0,
+      "maximum": 5000.0,
+      "range": 4980.0,
+      "interquartile_range": 900.0
+    }
+  ],
+  "group_comparison": [
+    {
+      "group": "Short prompt (≤500 tokens)",
+      "count": 168,
+      "mean_latency_seconds": 4.96362945827381,
+      "median_latency_seconds": 3.726808587,
+      "sample_standard_deviation_seconds": 4.274164009925098,
+      "mean_throughput_tokens_per_second": 61.02099449065476
+    },
+    {
+      "group": "Long prompt (>500 tokens)",
+      "count": 69,
+      "mean_latency_seconds": 5.782789405681159,
+      "median_latency_seconds": 4.558556974,
+      "sample_standard_deviation_seconds": 4.561999184359577,
+      "mean_throughput_tokens_per_second": 52.84981027927535
+    }
+  ],
+  "correlation": {
+    "method": "Pearson product-moment correlation",
+    "x": "input_length (tokens)",
+    "y": "Latency (seconds as represented in source)",
+    "coefficient": 0.1161083231066141
+  },
+  "interpretation": [
+    "Across 237 cleaned vLLM records, mean total latency was 5.202 s and median latency was 4.154 s.",
+    "Latency skewness was 2.255; 4.395 s is the interquartile spread. IQR-flagged observations remain in the analysis.",
+    "Median latency was 3.727 s for 168 short-prompt records and 4.559 s for 69 long-prompt records.",
+    "Prompt length and total latency had a Pearson r of 0.116. This cross-sectional association does not establish causation."
+  ],
+  "source": {
+    "dataset": "rbgo/llm-inference-benchmark",
+    "url": "https://huggingface.co/datasets/rbgo/llm-inference-benchmark/resolve/main/LLM-inference-benchmark-3.csv",
+    "license": "The student reports permission to include the original and cleaned records in this course submission. No general license is declared in the Hugging Face dataset metadata or repository files checked for this implementation; this permission is limited to this submission.",
+    "cached_filename": "LLM-inference-benchmark-3.csv"
+  },
+  "filter": {
+    "description": "Library equals vLLM, case-insensitive after whitespace trimming.",
+    "comparison_groups": "Short prompt: input_length ≤500 tokens; long prompt: input_length >500 tokens.",
+    "source_rows": 1143,
+    "subset_rows": 237,
+    "excluded_by_filter": 906
+  },
+  "cleaning": {
+    "subset_rows_before_cleaning": 237,
+    "numeric_conversion_failures": 51,
+    "rows_removed_for_missing_core_values": 0,
+    "rows_with_unavailable_ttft_retained_for_other_metrics": 51,
+    "exact_duplicate_rows_removed": 0,
+    "rows_removed_for_invalid_values": 0,
+    "rows_after_cleaning": 237,
+    "latency_iqr_outliers_flagged_not_removed": 7
+  },
+  "statistical_conventions": {
+    "standard_deviation_and_variance": "Sample estimates; NumPy ddof=1.",
+    "skewness": "Bias-adjusted Fisher-Pearson sample skewness (Pandas Series.skew).",
+    "outliers": "1.5×IQR rule on total latency; flagged observations are retained.",
+    "correlation": "Pearson correlation; descriptive association only.",
+    "units": "Source columns do not document measurement units. Seconds and tokens/second are inferred from the source values and labels; confirm with the provider.",
+    "missing_values": "Rows with an unavailable TTFT remain in latency, throughput, and prompt-length analysis. TTFT statistics use only records with a numeric TTFT."
+  },
+  "processing_time_seconds": 3.237
+}

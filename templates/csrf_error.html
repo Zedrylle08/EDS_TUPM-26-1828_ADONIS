@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Request expired{% endblock %}
+{% block content %}
+<section class="not-found">
+  <p class="eyebrow">REQUEST CHECK / EXPIRED</p>
+  <h1>Refresh and try <em>again.</em></h1>
+  <p class="muted-note">This request could not be verified or its security token expired. No changes were made.</p>
+  {% if current_user.is_authenticated %}
+    <a class="button button-primary" href="{{ url_for('dashboard') }}">Return to research</a>
+  {% else %}
+    <a class="button button-primary" href="{{ url_for('login') }}">Return to sign in</a>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Methodology{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">RESEARCH NOTES / AIP-01</p>
+  <h1>Methodology &amp; <em>scope</em></h1>
+  <p>Trace the dataset, selection rule, cleaning decisions, and statistical conventions used by the dashboard.</p>
+</section>
+<section class="method-grid">
+  <article class="method-card method-wide"><span class="fact-index">01 / SOURCE</span><h2>LLM inference benchmark</h2><p>Hugging Face dataset <code>rbgo/llm-inference-benchmark</code>, CSV file <code>LLM-inference-benchmark-3.csv</code>. The source has 1,143 rows and eight columns in the checked revision. The student confirmed that this dataset is allowed for the course project. The upstream repository does not declare a license; separate reuse and redistribution terms should be checked before publishing the raw dataset.</p><a href="https://huggingface.co/datasets/rbgo/llm-inference-benchmark" rel="noreferrer">View dataset source ↗</a></article>
+  <article class="method-card"><span class="fact-index">02 / FILTER</span><h2>vLLM only</h2><p>The unique subset keeps rows whose <code>Library</code> value is vLLM after trimming whitespace and ignoring case. Comparison groups are short prompts (≤500 input tokens) and long prompts (&gt;500 input tokens).</p></article>
+  <article class="method-card"><span class="fact-index">03 / CLEANING</span><h2>Keep evidence traceable</h2><p>Numeric columns are converted with coercion failures counted. Rows missing core latency, throughput, prompt/output-length, or model values; exact duplicate rows; and nonpositive latency/throughput or invalid token lengths are removed. “Not-Available” TTFT values remain available for other measures; TTFT statistics use complete TTFT values. Latency outliers are flagged by the 1.5×IQR rule and kept.</p></article>
+  <article class="method-card"><span class="fact-index">04 / STATISTICS</span><h2>Sample conventions</h2><p>NumPy calculates mean, median, sample standard deviation and variance (ddof=1). Skewness uses the bias-adjusted Pandas Series.skew method. Pearson r describes association, not causation. Outliers are not classified as faults.</p></article>
+  <article class="method-card"><span class="fact-index">05 / UNITS</span><h2>Confirm with provider</h2><p>The dataset columns do not document units in the repository files. The app interprets latency and TTFT in seconds, throughput in tokens/second, and input/output lengths in tokens based on labels and observed values; these unit interpretations remain provisional.</p></article>
+  <article class="method-card method-wide"><span class="fact-index">06 / LIMITATIONS</span><h2>Cross-sectional observations, not time series</h2><p>The rows contain model, serving library, and token-length conditions, but no timestamp or repeated system telemetry. Animations progress through prompt or output-length categories; they do not represent chronology, live serving, or real-time latency spikes. This analysis describes the selected benchmark records only.</p></article>
+</section>
+{% endblock %}

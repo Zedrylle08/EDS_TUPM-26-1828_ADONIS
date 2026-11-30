@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Inference latency research{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="pulse-dot"></span> ENGINEERING DATA ANALYTICS · TOPIC AIP-01</p>
+    <h1>When does inference<br><em>slow down?</em></h1>
+    <p class="hero-lede">A research dashboard for exploring latency variation across prompt sizes and model-serving configurations in a public LLM benchmark.</p>
+    <div class="hero-actions">
+      {% if current_user.is_authenticated %}
+        <a class="button button-primary" href="{{ url_for('dashboard') }}">Open research dashboard <span>↗</span></a>
+      {% else %}
+        <a class="button button-primary" href="{{ url_for('register') }}">Create an account <span>↗</span></a>
+        <a class="button button-quiet" href="{{ url_for('login') }}">Sign in</a>
+      {% endif %}
+    </div>
+    <p class="hero-note">Descriptive analysis only. Statistical outliers are not proof of system faults.</p>
+  </div>
+  <div class="signal-panel" aria-label="Illustration of latency signals">
+    <div class="signal-top"><span>LATENCY / PROMPT SIZE</span><span class="signal-live"><i></i> DATA VIEW</span></div>
+    <div class="signal-grid">
+      <div class="signal-labels"><span>24 s</span><span>12 s</span><span>0 s</span></div>
+      <svg viewBox="0 0 480 260" role="img" aria-label="Decorative latency curve">
+        <defs>
+          <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#75a4ff" stop-opacity=".3"/>
+            <stop offset="1" stop-color="#75a4ff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path class="chart-area" d="M0 220 C40 205 45 213 80 192 S130 178 160 185 S205 155 240 158 S285 126 320 139 S365 93 400 110 S450 45 480 28 V260 H0Z"/>
+        <path class="chart-line" d="M0 220 C40 205 45 213 80 192 S130 178 160 185 S205 155 240 158 S285 126 320 139 S365 93 400 110 S450 45 480 28"/>
+        <circle class="chart-point point-one" cx="320" cy="139" r="5"/>
+        <circle class="chart-point point-two" cx="480" cy="28" r="6"/>
+      </svg>
+    </div>
+    <div class="signal-axis"><span>20 tokens</span><span>Prompt length</span><span>5,000 tokens</span></div>
+    <div class="signal-footer"><span>vLLM subset</span><span>14 models · recorded benchmark rows</span></div>
+  </div>
+</section>
+<section class="home-facts">
+  <article><span class="fact-index">01 / QUESTION</span><h2>Latency under load</h2><p>How do total inference latency and time to first token vary with input length in the selected serving-engine subset?</p></article>
+  <article><span class="fact-index">02 / METHOD</span><h2>One clear subset</h2><p>Analyze rows labelled vLLM, retain valid measurements, and compare prompts at or below 500 tokens with longer prompts.</p></article>
+  <article><span class="fact-index">03 / EVIDENCE</span><h2>Reproducible views</h2><p>Review sample statistics, IQR flags, group comparisons, three static charts, and two browser-playable animations.</p></article>
+</section>
+<div class="license-note"><b>Dataset note</b><span>Confirmed as allowed for this course project. The upstream repository does not declare a license; redistribution terms may differ.</span><a href="{{ url_for('methodology') }}">Read methodology →</a></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Signed out{% endblock %}
+{% block content %}
+<section class="signed-out">
+  <div class="exit-animation" aria-hidden="true"><span></span><span></span><span></span><span></span><b>✓</b></div>
+  <p class="eyebrow">SESSION ENDED · 03 — 03</p>
+  <h1>You're signed <em>out.</em></h1>
+  <p>Your protected research session has ended. Sign in again whenever you're ready to return.</p>
+  <a class="button button-primary" href="{{ url_for('login') }}">Return to sign in <span>↗</span></a>
+</section>
+{% endblock %}

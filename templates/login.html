@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-story">
+    <p class="eyebrow">AIP-01 / INFERENCE METRICS</p>
+    <h1>Follow the<br><em>signal.</em></h1>
+    <p>Sign in to view the benchmark subset, statistical results, and interactive workload animations.</p>
+    <div class="auth-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="auth-story-foot"><span>PROTECTED RESEARCH WORKSPACE</span><span>01 — 03</span></div>
+  </div>
+  <div class="auth-card">
+    <span class="auth-orbit" aria-hidden="true"></span>
+    <p class="eyebrow">WELCOME BACK</p>
+    <h2>Sign in</h2>
+    <p class="form-intro">Your research workspace is ready when you are.</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="field">
+        {{ form.email.label }}
+        {{ form.email(autocomplete="email", placeholder="you@example.com") }}
+        {% for error in form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+      <div class="field">
+        {{ form.password.label }}
+        {{ form.password(autocomplete="current-password", placeholder="Your password") }}
+        {% for error in form.password.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+      {{ form.submit(class_="button button-primary button-full") }}
+    </form>
+    <p class="auth-switch">New to the workspace? <a href="{{ url_for('register') }}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

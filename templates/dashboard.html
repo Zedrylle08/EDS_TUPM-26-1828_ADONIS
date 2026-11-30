@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Research dashboard{% endblock %}
+{% block content %}
+<section class="dashboard-heading">
+  <div>
+    <p class="eyebrow"><span class="pulse-dot"></span> PROTECTED RESEARCH / AIP-01</p>
+    <h1>Inference latency <em>research</em></h1>
+    <p>Cross-sectional analysis of vLLM benchmark observations across prompt and output lengths.</p>
+  </div>
+  <form method="post" class="run-form">
+    {{ form.hidden_tag() }}
+    {{ form.submit(class_="button button-primary") }}
+  </form>
+</section>
+
+{% if results %}
+  <section class="metric-cards" aria-label="Dataset summary">
+    <article class="metric-card"><span>ANALYZED RECORDS</span><strong>{{ results.observations }}</strong><small>cleaned vLLM rows</small></article>
+    <article class="metric-card"><span>SELECTED LIBRARY</span><strong>vLLM</strong><small>{{ results.filter.subset_rows }} of {{ results.filter.source_rows }} source rows</small></article>
+    {% set latency = results.statistics|selectattr("column", "equalto", "Latency")|first %}
+    <article class="metric-card"><span>MEDIAN LATENCY</span><strong>{{ "%.3f"|format(latency.median) }} <i>s</i></strong><small>seconds as represented in source</small></article>
+    {% set flagged = results.cleaning.latency_iqr_outliers_flagged_not_removed %}
+    <article class="metric-card"><span>IQR FLAGS</span><strong>{{ flagged }}</strong><small>flagged, not excluded</small></article>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="section-title"><div><p class="eyebrow">01 / INTERPRETATION</p><h2>What the records show</h2></div><span class="small-tag">No causal claims</span></div>
+    <div class="finding-grid">
+      {% for finding in results.interpretation %}
+        <p class="finding"><span>↗</span>{{ finding }}</p>
+      {% endfor %}
+    </div>
+    <p class="muted-note">Units are provisional: the dataset repository does not document them. Latency and TTFT are interpreted as seconds and throughput as tokens/second from their labels and recorded values.</p>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="section-title"><div><p class="eyebrow">02 / DISTRIBUTION</p><h2>Descriptive statistics</h2></div><span class="small-tag">Sample estimates · ddof = 1</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Measure</th><th>n</th><th>Mean</th><th>Median</th><th>Std. dev.</th><th>Variance</th><th>Skew</th><th>Range</th><th>IQR</th><th>Unit</th></tr></thead>
+        <tbody>
+          {% for item in results.statistics %}
+            <tr>
+              <th>{{ item.label }}</th><td>{{ item.count }}</td>
+              <td>{{ "%.4f"|format(item.mean) }}</td><td>{{ "%.4f"|format(item.median) }}</td>
+              <td>{% if item.sample_standard_deviation is not none %}{{ "%.4f"|format(item.sample_standard_deviation) }}{% else %}—{% endif %}</td>
+              <td>{% if item.sample_variance is not none %}{{ "%.4f"|format(item.sample_variance) }}{% else %}—{% endif %}</td>
+              <td>{% if item.skewness is not none %}{{ "%.4f"|format(item.skewness) }}{% else %}—{% endif %}</td>
+              <td>{{ "%.4f"|format(item.range) }}</td><td>{{ "%.4f"|format(item.interquartile_range) }}</td>
+              <td>{{ item.unit }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted-note">Variance is in squared units. Skewness uses the bias-adjusted Pandas Series.skew definition. Outliers use the 1.5×IQR rule on latency and remain in the dataset.</p>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="section-title"><div><p class="eyebrow">03 / GROUP COMPARISON</p><h2>Short vs. long prompts</h2></div><span class="small-tag">Analyst-defined at 500 tokens</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Prompt group</th><th>Records</th><th>Mean latency (s)</th><th>Median latency (s)</th><th>Sample std. dev. (s)</th><th>Mean throughput (tokens/s)</th></tr></thead>
+        <tbody>
+          {% for group in results.group_comparison %}
+            <tr><th>{{ group.group }}</th><td>{{ group.count }}</td><td>{{ "%.4f"|format(group.mean_latency_seconds) }}</td><td>{{ "%.4f"|format(group.median_latency_seconds) }}</td><td>{% if group.sample_standard_deviation_seconds is not none %}{{ "%.4f"|format(group.sample_standard_deviation_seconds) }}{% else %}—{% endif %}</td><td>{{ "%.4f"|format(group.mean_throughput_tokens_per_second) }}</td></tr>
+          {% else %}
+            <tr><td colspan="6">There are not enough records to compare both prompt groups.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="correlation-line"><b>Pearson correlation:</b>
+      {% if results.correlation.coefficient is not none %}
+        r = {{ "%.4f"|format(results.correlation.coefficient) }}
+      {% else %}
+        undefined for a constant variable
+      {% endif %}
+      between prompt length (tokens) and total latency (seconds as represented in source). This is an association within the selected benchmark records, not a causal effect.
+    </p>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="section-title"><div><p class="eyebrow">04 / STATIC VISUALIZATIONS</p><h2>Three views of latency</h2></div><span class="small-tag">Generated from this run</span></div>
+    <div class="chart-grid">
+      {% set charts = [
+        ("latency_distribution.png", "Latency distribution", "Histogram of total latency (seconds)"),
+        ("latency_prompt_groups.png", "Prompt-group spread", "Boxplot: ≤500 vs. >500 input tokens"),
+        ("prompt_length_vs_latency.png", "Prompt length and latency", "Scatter plot, colored by output length")
+      ] %}
+      {% for filename, title, caption in charts %}
+        <figure class="chart-card">
+          <a href="{{ url_for('research_output', category='static', filename=filename) }}" target="_blank" rel="noreferrer">
+            <img src="{{ url_for('research_output', category='static', filename=filename) }}" alt="{{ title }}">
+          </a>
+          <figcaption><b>{{ title }}</b><span>{{ caption }}</span></figcaption>
+        </figure>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="section-title"><div><p class="eyebrow">05 / DATA ANIMATIONS</p><h2>Play through workload conditions</h2></div><span class="small-tag">Frames are categories, not time</span></div>
+    <div class="animation-grid">
+      <article class="animation-card">
+        <div><h3>Latency as prompt length increases</h3><p>Frame variable: input length (tokens). Each frame compares per-model median latency at that prompt length. Use the chart's Play and Pause controls.</p></div>
+        <iframe title="Animated median latency by prompt length" loading="lazy" src="{{ url_for('research_output', category='animations', filename='latency_by_prompt_length.html') }}"></iframe>
+        <a class="download-link" href="{{ url_for('research_output', category='animations', filename='latency_by_prompt_length.html') }}" download>Download playable HTML ↗</a>
+      </article>
+      <article class="animation-card">
+        <div><h3>Latency across output-length conditions</h3><p>Frame variable: output length (tokens). Points show prompt-length and latency measurements by model. Use the chart's Play and Pause controls.</p></div>
+        <iframe title="Animated latency by output length" loading="lazy" src="{{ url_for('research_output', category='animations', filename='latency_by_output_length.html') }}"></iframe>
+        <a class="download-link" href="{{ url_for('research_output', category='animations', filename='latency_by_output_length.html') }}" download>Download playable HTML ↗</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="section-title"><div><p class="eyebrow">06 / PROCESSING RECORD</p><h2>Cleaning and preview</h2></div><a class="download-link" href="{{ url_for('research_output', category='tables', filename='cleaned_data.csv') }}">Download cleaned dataset ↗</a></div>
+    <div class="cleaning-grid">
+      {% for label, key in [
+        ("Source rows", "source_rows"),
+        ("Rows after vLLM filter", "subset_rows"),
+        ("Excluded by filter", "excluded_by_filter"),
+        ("Numeric conversion failures", "numeric_conversion_failures"),
+        ("Core-value rows removed", "rows_removed_for_missing_core_values"),
+        ("TTFT unavailable, retained", "rows_with_unavailable_ttft_retained_for_other_metrics"),
+        ("Exact duplicates removed", "exact_duplicate_rows_removed"),
+        ("Invalid-value rows removed", "rows_removed_for_invalid_values"),
+        ("Final cleaned rows", "rows_after_cleaning"),
+        ("Latency outliers flagged (retained)", "latency_iqr_outliers_flagged_not_removed")
+      ] %}
+        <div><span>{{ label }}</span><b>{{ results.filter[key] if key in results.filter else results.cleaning[key] }}</b></div>
+      {% endfor %}
+    </div>
+    <p class="muted-note">Rows with source value “Not-Available” for TTFT are retained for other measures; TTFT statistics use the available numeric values only. Numeric conversion failures include these unavailable TTFT cells.</p>
+    <div class="table-wrap preview-table">
+      <table>
+        <thead><tr><th>Model</th><th>Input (tokens)</th><th>Output (tokens)</th><th>TTFT (source units)</th><th>Latency (source units)</th><th>Throughput (tokens/s)</th><th>Prompt group</th><th>IQR flag</th></tr></thead>
+        <tbody>
+          {% for row in preview %}
+            <tr><td>{{ row.Model_Name }}</td><td>{{ row.input_length }}</td><td>{{ row.output_length }}</td><td>{{ row.TTFT }}</td><td>{{ row.Latency }}</td><td>{{ row["Tokens-per-Second"] }}</td><td>{{ row.Prompt_Group }}</td><td>{{ row.Latency_IQR_Outlier }}</td></tr>
+          {% else %}
+            <tr><td colspan="8">Run the analysis to generate the cleaned-data preview and visualizations.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% else %}
+  <section class="empty-state">
+    <div class="empty-signal">↗</div>
+    <p class="eyebrow">NO ANALYSIS OUTPUTS YET</p>
+    <h2>Run the documented pipeline</h2>
+    <p>The CSV will be downloaded from the listed Hugging Face source on the first run and cached locally (the raw file is excluded from Git). You need an internet connection for that first run.</p>
+    <p class="muted-note">This dataset is confirmed as allowed for the course project. The upstream repository does not declare a license; check redistribution terms before publishing the raw data.</p>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      {{ form.submit(class_="button button-primary") }}
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

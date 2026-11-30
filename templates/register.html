@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-story">
+    <p class="eyebrow">AIP-01 / INFERENCE METRICS</p>
+    <h1>Make room<br>for <em>evidence.</em></h1>
+    <p>Create a secure account to explore benchmark measurements and repeat the documented analysis.</p>
+    <div class="auth-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="auth-story-foot"><span>PRIVATE ACCOUNT · HASHED PASSWORD</span><span>02 — 03</span></div>
+  </div>
+  <div class="auth-card">
+    <span class="auth-orbit" aria-hidden="true"></span>
+    <p class="eyebrow">JOIN THE WORKSPACE</p>
+    <h2>Create account</h2>
+    <p class="form-intro">Your password is stored as a secure hash.</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="field">
+        {{ form.email.label }}
+        {{ form.email(autocomplete="email", placeholder="you@example.com") }}
+        {% for error in form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+      <div class="field">
+        {{ form.password.label }}
+        {{ form.password(autocomplete="new-password", placeholder="At least 10 characters") }}
+        {% for error in form.password.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+      <div class="field">
+        {{ form.confirm_password.label }}
+        {{ form.confirm_password(autocomplete="new-password", placeholder="Enter your password again") }}
+        {% for error in form.confirm_password.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+      {{ form.submit(class_="button button-primary button-full") }}
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </div>
+</section>
+{% endblock %}
